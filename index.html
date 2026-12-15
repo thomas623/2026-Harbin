@@ -47,4 +47,19 @@ flights.forEach((f,i)=>{if(i===0||i===2){let h=document.createElement('h3');h.te
 let tip=document.createElement('p');tip.textContent='去程建議：12月21日晚上到樟宜機場；19:00 寄艙安排尚待航空公司確認。上海須確認入境、行李直掛及轉機程序。回程與司機確認接送時間。';fs.append(tip);document.querySelector('main').insertBefore(fs,$('assistant'));let fb=document.createElement('button');fb.textContent='✈️ 航班';fb.onclick=()=>document.querySelectorAll('main>section').forEach(s=>s.hidden=s!==fs);$('nav').append(fb);
 function flightCountdown(){let now=Date.now(),f=flights.find(f=>Date.parse(f[1]+'T'+f[2]+':00+08:00')>now);if(!f){$('flightcount').textContent='所有預定起飛時間已過';return}let m=Math.floor((Date.parse(f[1]+'T'+f[2]+':00+08:00')-now)/60000);$('flightcount').textContent='⏳ 下一班 '+f[0]+'：'+Math.floor(m/1440)+'日 '+Math.floor(m%1440/60)+'小時 '+m%60+'分鐘（按預定時間）'}flightCountdown();setInterval(flightCountdown,30000);
 const oldReply=reply;reply=function(q){if(/延誤|取消|保障|保險|索償/.test(q))return oldReply(q);if(/航班|飛機|轉機|機票|起飛|MU544|MU5609|CA1624|CA975/i.test(q))return flights.map(f=>f.slice(0,6).join('｜')).join('\n')+'\n上海轉機2小時15分鐘；北京5小時15分鐘。即時狀態請查看航班頁。';return oldReply(q)};
+</script><style>
+#nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 24px}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:112px;background:white;color:#16354b;border:1px solid #d4e6f0;border-radius:20px;box-shadow:0 4px 12px #1231;font-weight:650;padding:12px 4px;cursor:pointer}
+#nav button .tile-icon{font-size:36px;line-height:1.2}#nav button .tile-label{font-size:15px}#nav button[data-page="flights"]{background:#dceeff;border-color:#9bc9e2}
+#homebar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}#homebar button{background:white;color:#155d83;font-weight:bold}#homeintro{padding:8px 2px}#homeintro h2{margin:8px 0}#homeintro p{color:#537488;margin:6px 0}header h1{font-size:clamp(24px,6vw,36px)}
+@media(max-width:360px){#nav{gap:7px}#nav button{min-height:96px}#nav button .tile-label{font-size:13px}}
+</style><script>
+(()=>{const nav=$('nav'),main=document.querySelector('main'),sections=[...main.querySelectorAll(':scope > section')],buttons=[...nav.querySelectorAll('button')];const config=[['plan','📅','每日行程',0],['weather','🌨️','天氣預報',2],['flights','✈️','航班動態',8],['food','🍜','附近美食',1],['money','💰','旅遊開支',3],['pack','🎒','裝備清單',4],['diary','📖','旅行日記',5],['insurance','🛡️','旅遊保險',7],['assistant','🤖','AI 問答',6]];
+const intro=document.createElement('div');intro.id='homeintro';intro.innerHTML='<h2>探索冰雪之旅</h2><p>選擇功能，開始今日的旅程。</p>';main.insertBefore(intro,nav);
+const bar=document.createElement('div');bar.id='homebar';bar.hidden=true;const back=document.createElement('button');back.textContent='⌂ 返回主頁';const title=document.createElement('strong');bar.append(back,title);nav.after(bar);
+function sync(){const active=sections.find(s=>!s.hidden);nav.hidden=!!active;intro.hidden=!!active;bar.hidden=!active;title.textContent=config.find(c=>c[0]===active?.id)?.[2]||''}
+function home(){sections.forEach(s=>s.hidden=true);sync();window.scrollTo(0,0)}
+back.onclick=home;config.forEach(([id,emoji,label,index])=>{const b=buttons[index];b.dataset.page=id;b.innerHTML='<span class="tile-icon" aria-hidden="true">'+emoji+'</span><span class="tile-label">'+label+'</span>';b.setAttribute('aria-label',label);nav.append(b);b.addEventListener('click',()=>{sync();window.scrollTo(0,0)})});
+const observer=new MutationObserver(()=>sync());sections.forEach(s=>observer.observe(s,{attributes:true,attributeFilter:['hidden']}));home();
+})();
 </script></html>
